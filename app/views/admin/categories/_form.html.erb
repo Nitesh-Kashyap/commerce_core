@@ -1,0 +1,11 @@
+<%= form_with model: [:admin, @category] do |f| %>
+  <div class="form-row">
+    <%= f.label :name %>
+    <%= f.text_field :name, required: true %>
+  </div>
+  <div class="form-row">
+    <%= f.label :slug %>
+    <%= f.text_field :slug %>
+  </div>
+  <%= f.submit class: "btn" %>
+<% end %>

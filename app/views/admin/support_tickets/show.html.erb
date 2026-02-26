@@ -1,0 +1,39 @@
+<h1>Support Ticket #<%= @support_ticket.id %></h1>
+
+<div class="card">
+  <p><strong>Name:</strong> <%= @support_ticket.name %></p>
+  <p><strong>Email:</strong> <%= @support_ticket.email %></p>
+  <p><strong>Phone:</strong> <%= @support_ticket.phone.presence || "-" %></p>
+  <p><strong>Subject:</strong> <%= @support_ticket.subject %></p>
+  <p><strong>Message:</strong><br><%= @support_ticket.message %></p>
+  <p><strong>Status:</strong> <span class="status-badge status-<%= @support_ticket.status %>"><%= @support_ticket.status.humanize %></span></p>
+
+  <%= form_with url: update_status_admin_support_ticket_path(@support_ticket), method: :patch do |f| %>
+    <%= f.label :status, "Update status" %>
+    <%= f.select :status, SupportTicket.statuses.keys.map { |s| [s.humanize, s] }, selected: @support_ticket.status %>
+    <%= f.label :comment, "Progress comment (visible to customer)" %>
+    <%= f.text_area :comment, rows: 3, required: true, placeholder: "Share the latest progress update..." %>
+    <%= f.submit "Save" %>
+  <% end %>
+</div>
+
+<h2>Progress Timeline</h2>
+<% if @updates.any? %>
+  <div class="review-list">
+    <% @updates.each do |update| %>
+      <article class="card">
+        <p>
+          <strong><%= update.user.email %></strong>
+          changed status from
+          <strong><%= update.from_status ? SupportTicket.statuses.key(update.from_status).humanize : "-" %></strong>
+          to
+          <strong><%= SupportTicket.statuses.key(update.to_status).humanize %></strong>
+        </p>
+        <p><%= update.comment %></p>
+        <p class="muted"><%= update.created_at.strftime("%Y-%m-%d %H:%M") %></p>
+      </article>
+    <% end %>
+  </div>
+<% else %>
+  <p class="muted">No updates yet.</p>
+<% end %>

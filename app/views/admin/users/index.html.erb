@@ -1,0 +1,22 @@
+<h1>Admin: Users</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>Email</th>
+      <th>Role</th>
+      <th>Joined</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @users.each do |user| %>
+      <tr>
+        <td><%= user.email %></td>
+        <td><%= user.role %></td>
+        <td><%= user.created_at.strftime("%Y-%m-%d") %></td>
+        <td><%= link_to "View", admin_user_path(user) %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

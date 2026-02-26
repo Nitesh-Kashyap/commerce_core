@@ -1,0 +1,19 @@
+<h1>Edit Review</h1>
+<p class="muted">Update your feedback for <strong><%= @product.title %></strong></p>
+
+<div class="card">
+  <%= form_with model: @review, url: review_path(@review), method: :patch do |f| %>
+    <div class="form-row">
+      <%= f.label :rating %>
+      <%= f.select :rating, options_for_select((1..5).map { |n| ["#{n} Star", n] }, @review.rating) %>
+    </div>
+
+    <div class="form-row">
+      <%= f.label :content, "Review" %>
+      <%= f.text_area :content, rows: 4 %>
+    </div>
+
+    <%= f.submit "Update Review", class: "btn" %>
+    <%= link_to "Back", product_path(@product), class: "btn" %>
+  <% end %>
+</div>

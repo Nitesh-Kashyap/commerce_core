@@ -1,0 +1,13 @@
+<h1><%= @user.email %></h1>
+<p>Role: <%= @user.role %></p>
+<p>Orders: <%= @orders.count %></p>
+
+<h2>Recent Orders</h2>
+<ul>
+  <% @orders.limit(10).each do |order| %>
+    <li>
+      <%= link_to "Order ##{order.id}", admin_order_path(order) %>
+      (<%= order.status %>, <%= money(order.total_amount) %>)
+    </li>
+  <% end %>
+</ul>

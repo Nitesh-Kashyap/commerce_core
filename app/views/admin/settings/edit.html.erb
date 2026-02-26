@@ -1,0 +1,53 @@
+<h1>Brand Settings</h1>
+<p class="muted">Use these settings to white-label this store for each client.</p>
+
+<div class="card">
+  <%= form_with model: @site_setting, url: admin_setting_path, method: :patch do |f| %>
+    <div class="form-row">
+      <%= f.label :site_name, "Website Name" %>
+      <%= f.text_field :site_name, required: true %>
+    </div>
+
+    <div class="form-row">
+      <%= f.label :tagline %>
+      <%= f.text_field :tagline %>
+    </div>
+
+    <div class="form-row">
+      <%= f.label :support_email %>
+      <%= f.email_field :support_email %>
+    </div>
+
+    <div class="form-row">
+      <%= f.label :support_phone %>
+      <%= f.telephone_field :support_phone %>
+    </div>
+
+    <div class="form-row">
+      <%= f.label :logo, "Website Logo" %>
+      <%= f.file_field :logo, accept: "image/*" %>
+      <% if @site_setting.logo.attached? %>
+        <p><%= image_tag @site_setting.logo, class: "brand-logo-preview" %></p>
+      <% end %>
+    </div>
+
+    <div class="form-row">
+      <%= f.label :theme_key, "Theme" %>
+      <%= f.select :theme_key, SiteSetting.theme_options %>
+      <small>Includes 3 free themes. For more themes, use custom CSS packs or paid premium themes (Shopify-style workflow).</small>
+    </div>
+
+    <div class="form-row">
+      <%= f.label :primary_color, "Custom Primary Color" %>
+      <%= f.color_field :primary_color %>
+    </div>
+
+    <div class="form-row">
+      <%= f.label :secondary_color, "Custom Secondary Color" %>
+      <%= f.color_field :secondary_color %>
+      <small>Custom colors are used when Theme is set to Custom Colors.</small>
+    </div>
+
+    <%= f.submit "Save Branding", class: "btn" %>
+  <% end %>
+</div>

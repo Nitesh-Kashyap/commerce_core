@@ -1,0 +1,27 @@
+<h1>My Gift Cards</h1>
+<p class="muted">Use gift card codes in cart to redeem eligible discounts.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Code</th>
+      <th>Assigned To</th>
+      <th>Remaining</th>
+      <th>Status</th>
+      <th>Applies To</th>
+      <th>Expires</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @gift_cards.each do |card| %>
+      <tr>
+        <td><%= card.code %></td>
+        <td><%= card.user.nil? ? "All Users" : "You" %></td>
+        <td><%= money(card.remaining_amount) %></td>
+        <td><%= card.status.humanize %></td>
+        <td><%= card.categories.any? ? card.categories.map(&:name).join(", ") : "All categories" %></td>
+        <td><%= card.expires_at&.strftime("%Y-%m-%d") || "No expiry" %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

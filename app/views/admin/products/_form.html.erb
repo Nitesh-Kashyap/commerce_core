@@ -1,0 +1,40 @@
+<%= form_with model: [:admin, @product] do |f| %>
+  <div class="form-row">
+    <%= f.label :title %>
+    <%= f.text_field :title, required: true %>
+  </div>
+  <div class="form-row">
+    <%= f.label :description %>
+    <%= f.text_area :description %>
+  </div>
+  <div class="form-row">
+    <%= f.label :price %>
+    <%= f.number_field :price, step: 0.01, min: 0, required: true %>
+  </div>
+  <div class="form-row">
+    <%= f.label :stock %>
+    <%= f.number_field :stock, min: 0, required: true %>
+  </div>
+  <div class="form-row">
+    <%= f.label :slug %>
+    <%= f.text_field :slug %>
+  </div>
+  <div class="form-row">
+    <%= f.label :category_id, "Category" %>
+    <%= f.collection_select :category_id, Category.order(:name), :id, :name, { prompt: "Select category" }, { required: true } %>
+  </div>
+  <div class="form-row">
+    <%= f.label :images, "Product Photos" %>
+    <%= f.file_field :images, multiple: true, accept: "image/*" %>
+    <small>You can select multiple photos and add more later without losing existing ones.</small>
+  </div>
+
+  <% if @product.persisted? && @product.images.attached? %>
+    <div class="thumb-grid">
+      <% @product.images.each do |image| %>
+        <%= image_tag image, class: "thumb" %>
+      <% end %>
+    </div>
+  <% end %>
+  <%= f.submit class: "btn" %>
+<% end %>

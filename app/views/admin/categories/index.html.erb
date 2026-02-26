@@ -1,0 +1,35 @@
+<h1>Admin: Categories</h1>
+<p><%= link_to "New Category", new_admin_category_path, class: "btn" %></p>
+<% quick_categories = ["Men's Wear", "Women's Wear", "Others"] %>
+<% missing_quick_categories = quick_categories - @categories.map(&:name) %>
+<% if missing_quick_categories.any? %>
+  <h3>Quick Add</h3>
+  <div class="chips">
+    <% missing_quick_categories.each do |name| %>
+      <%= button_to name, admin_categories_path(category: { name: name }), method: :post %>
+    <% end %>
+  </div>
+<% end %>
+
+<table>
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Slug</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @categories.each do |category| %>
+      <tr>
+        <td><%= category.name %></td>
+        <td><%= category.slug %></td>
+        <td>
+          <%= link_to "View", admin_category_path(category) %> |
+          <%= link_to "Edit", edit_admin_category_path(category) %> |
+          <%= button_to "Delete", admin_category_path(category), method: :delete, form: { style: "display:inline" } %>
+        </td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

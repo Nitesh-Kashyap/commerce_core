@@ -1,0 +1,45 @@
+<%= form_with model: [:admin, @gift_card] do |f| %>
+  <div class="form-row">
+    <%= f.label :user_id, "Assigned User" %>
+    <% user_options = [["All Users", ""]] + User.order(:email).map { |u| [u.email, u.id] } %>
+    <%= f.select :user_id, options_for_select(user_options, @gift_card.user_id) %>
+  </div>
+
+  <div class="form-row">
+    <%= f.label :code, "Gift Card Code" %>
+    <%= f.text_field :code, placeholder: "Auto-generated if blank" %>
+  </div>
+
+  <div class="form-row">
+    <%= f.label :initial_amount %>
+    <%= f.number_field :initial_amount, step: 0.01, min: 0, required: true %>
+  </div>
+
+  <div class="form-row">
+    <%= f.label :expires_at %>
+    <%= f.datetime_local_field :expires_at %>
+  </div>
+
+  <div class="form-row">
+    <%= f.label :status %>
+    <%= f.select :status, GiftCard.statuses.keys.map { |s| [s.humanize, s] } %>
+  </div>
+
+  <% mode = @gift_card.categories.any? ? "specific_categories" : "all_products" %>
+  <div class="form-row">
+    <%= label_tag :applicability_mode, "Gift Card Applies To" %>
+    <%= select_tag :applicability_mode, options_for_select([["All Products", "all_products"], ["Specific Categories", "specific_categories"]], mode) %>
+  </div>
+
+  <div class="form-row">
+    <%= f.label :category_ids, "Categories (used when Specific Categories is selected)" %>
+    <%= f.collection_select :category_ids, Category.order(:name), :id, :name, {}, { multiple: true } %>
+  </div>
+
+  <div class="form-row">
+    <%= f.label :note %>
+    <%= f.text_area :note, rows: 3 %>
+  </div>
+
+  <%= f.submit class: "btn" %>
+<% end %>

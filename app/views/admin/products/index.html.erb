@@ -1,0 +1,39 @@
+<h1>Admin: Products</h1>
+<p><%= link_to "New Product", new_admin_product_path, class: "btn" %></p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Photo</th>
+      <th>Title</th>
+      <th>Category</th>
+      <th>Price</th>
+      <th>Stock</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @products.each do |product| %>
+      <tr>
+        <td>
+          <% if product.images.attached? %>
+            <%= link_to edit_admin_product_path(product) do %>
+              <%= image_tag product.images.first, class: "thumb thumb-sm" %>
+            <% end %>
+          <% else %>
+            -
+          <% end %>
+        </td>
+        <td><%= link_to product.title, edit_admin_product_path(product) %></td>
+        <td><%= product.category.name %></td>
+        <td><%= money(product.price) %></td>
+        <td><%= product.stock %></td>
+        <td>
+          <%= link_to "Edit", edit_admin_product_path(product), class: "btn" %>
+          <%= link_to "View", admin_product_path(product) %> |
+          <%= button_to "Delete", admin_product_path(product), method: :delete, form: { style: "display:inline" } %>
+        </td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title><%= content_for(:title) || site_name %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="<%= resolved_primary_color %>">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body class="theme-store theme-<%= current_site_setting.theme_key %>" style="--brand:<%= resolved_primary_color %>; --brand-dark:<%= resolved_secondary_color %>;">
+    <header class="site-header" data-controller="nav-dropdowns">
+      <div class="container nav-row">
+        <div class="nav-links">
+          <%= link_to root_path, class: "brand-link" do %>
+            <% if current_site_setting.logo.attached? %>
+              <%= image_tag current_site_setting.logo, class: "brand-logo" %>
+            <% end %>
+            <span><%= site_name %></span>
+          <% end %>
+
+          <% unless current_user&.admin? %>
+            <details class="nav-dropdown" data-nav-dropdowns-target="dropdown" data-action="toggle->nav-dropdowns#handleToggle">
+              <summary>Shop</summary>
+              <div class="nav-menu">
+                <%= link_to "Products", products_path %>
+                <%= link_to "Categories", categories_path %>
+                <% ["men-s-wear", "women-s-wear", "others"].each do |slug| %>
+                  <% category = Category.find_by(slug: slug) %>
+                  <%= link_to category.name, category_path(category) if category %>
+                <% end %>
+              </div>
+            </details>
+            <%= link_to "Cart (#{current_cart.items_count})", cart_path, class: "nav-cart-btn" %>
+          <% end %>
+
+          <details class="nav-dropdown" data-nav-dropdowns-target="dropdown" data-action="toggle->nav-dropdowns#handleToggle">
+            <summary>Support</summary>
+            <div class="nav-menu">
+              <% if current_user&.admin? %>
+                <%= link_to "Manage Tickets", admin_support_tickets_path %>
+              <% else %>
+                <%= link_to "Raise Ticket", new_support_ticket_path %>
+              <% end %>
+              <% if user_signed_in? && !current_user.admin? %>
+                <%= link_to "My Tickets", support_tickets_path %>
+              <% end %>
+            </div>
+          </details>
+
+          <% if user_signed_in? && !current_user.admin? %>
+            <details class="nav-dropdown" data-nav-dropdowns-target="dropdown" data-action="toggle->nav-dropdowns#handleToggle">
+              <summary>Account</summary>
+              <div class="nav-menu">
+                <%= link_to "My Orders", orders_path %>
+                <%= link_to "My Gift Cards", gift_cards_path %>
+                <%= link_to "My Tickets", support_tickets_path %>
+              </div>
+            </details>
+          <% end %>
+
+          <% if current_user&.admin? %>
+            <details class="nav-dropdown" data-nav-dropdowns-target="dropdown" data-action="toggle->nav-dropdowns#handleToggle">
+              <summary>Admin</summary>
+              <div class="nav-menu">
+                <%= link_to "Dashboard", admin_root_path %>
+                <%= link_to "Products", admin_products_path %>
+                <%= link_to "Categories", admin_categories_path %>
+                <%= link_to "Gift Cards", admin_gift_cards_path %>
+                <%= link_to "Orders", admin_orders_path %>
+                <%= link_to "Support Tickets", admin_support_tickets_path %>
+                <%= link_to "Users", admin_users_path %>
+                <%= link_to "Subscribers", admin_newsletter_subscriptions_path %>
+                <%= link_to "Branding", edit_admin_setting_path %>
+              </div>
+            </details>
+          <% end %>
+        </div>
+        <div class="nav-links">
+          <% if user_signed_in? %>
+            <span><%= current_user.email %></span>
+            <%= button_to "Logout", destroy_user_session_path, method: :delete, class: "btn-link" %>
+          <% else %>
+            <%= link_to "Login", new_user_session_path %>
+            <%= link_to "Sign up", new_user_registration_path %>
+          <% end %>
+        </div>
+      </div>
+    </header>
+
+    <main class="container main-content">
+      <% if notice.present? %>
+        <p class="flash flash-notice"><%= notice %></p>
+      <% end %>
+      <% if alert.present? %>
+        <p class="flash flash-alert"><%= alert %></p>
+      <% end %>
+
+      <%= yield %>
+    </main>
+
+    <footer class="newsletter-strip">
+      <div class="container newsletter-row">
+        <div class="footer-brand">
+          <div class="brand-link footer-brand-link">
+            <% if current_site_setting.logo.attached? %>
+              <%= image_tag current_site_setting.logo, class: "brand-logo" %>
+            <% end %>
+            <strong><%= site_name %></strong>
+          </div>
+          <p class="muted"><%= site_tagline.presence || "Trusted marketplace for modern shopping" %></p>
+          <% if current_site_setting.support_email.present? %>
+            <p class="muted">Support: <%= current_site_setting.support_email %></p>
+          <% end %>
+          <% if current_site_setting.support_phone.present? %>
+            <p class="muted">Phone: <%= current_site_setting.support_phone %></p>
+          <% end %>
+        </div>
+        <div>
+          <h3>Get offers and product updates</h3>
+          <p class="muted">Subscribe to receive new arrivals, deals, and latest updates.</p>
+        </div>
+        <div>
+          <%= form_with model: NewsletterSubscription.new, url: newsletter_subscriptions_path, class: "newsletter-form" do |f| %>
+            <%= f.email_field :email, placeholder: "Enter your email", required: true %>
+            <%= f.submit "Subscribe" %>
+          <% end %>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

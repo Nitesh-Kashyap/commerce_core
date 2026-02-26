@@ -1,0 +1,39 @@
+<h1><%= @category.name %></h1>
+<p class="muted">
+  Showing <strong><%= @products.size %></strong> of <strong><%= @total_products %></strong> products
+  (Page <%= @page %> of <%= @total_pages %>)
+</p>
+
+<div class="product-grid">
+  <% @products.each do |product| %>
+    <article class="card">
+      <% if product.images.attached? %>
+        <%= link_to(current_user&.admin? ? edit_admin_product_path(product) : product_path(product)) do %>
+          <%= image_tag product.images.first, class: "product-photo" %>
+        <% end %>
+      <% end %>
+      <h3>
+        <% if current_user&.admin? %>
+          <%= link_to product.title, edit_admin_product_path(product) %>
+        <% else %>
+          <%= link_to product.title, product_path(product) %>
+        <% end %>
+      </h3>
+      <p><strong><%= money(product.price) %></strong></p>
+      <% if current_user&.admin? %>
+        <%= link_to "Edit Product", edit_admin_product_path(product), class: "btn" %>
+      <% else %>
+        <%= button_to "Add to cart", cart_items_path(product_id: product.id, quantity: 1), method: :post %>
+      <% end %>
+    </article>
+  <% end %>
+</div>
+
+<div class="chips">
+  <% if @page > 1 %>
+    <%= link_to "Previous", category_path(@category, page: @page - 1), class: "chip" %>
+  <% end %>
+  <% if @page < @total_pages %>
+    <%= link_to "Next", category_path(@category, page: @page + 1), class: "chip" %>
+  <% end %>
+</div>

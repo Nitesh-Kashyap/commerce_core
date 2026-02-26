@@ -1,0 +1,35 @@
+<h1>Support Tickets</h1>
+<div class="chips">
+  <%= link_to "All (#{@all_count})", admin_support_tickets_path(filter: "all"), class: "chip #{'chip-active' if @filter == 'all'}" %>
+  <%= link_to "Ongoing (#{@ongoing_count})", admin_support_tickets_path(filter: "ongoing"), class: "chip #{'chip-active' if @filter == 'ongoing'}" %>
+  <%= link_to "Open (#{@open_count})", admin_support_tickets_path(filter: "open"), class: "chip #{'chip-active' if @filter == 'open'}" %>
+  <%= link_to "In Progress (#{@in_progress_count})", admin_support_tickets_path(filter: "in_progress"), class: "chip #{'chip-active' if @filter == 'in_progress'}" %>
+  <%= link_to "Closed (#{@closed_count})", admin_support_tickets_path(filter: "closed"), class: "chip #{'chip-active' if @filter == 'closed'}" %>
+</div>
+
+<table>
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Name</th>
+      <th>Email</th>
+      <th>Subject</th>
+      <th>Status</th>
+      <th>Created</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @support_tickets.each do |ticket| %>
+      <tr>
+        <td>#<%= ticket.id %></td>
+        <td><%= ticket.name %></td>
+        <td><%= ticket.email %></td>
+        <td><%= ticket.subject %></td>
+        <td><span class="status-badge status-<%= ticket.status %>"><%= ticket.status.humanize %></span></td>
+        <td><%= ticket.created_at.strftime("%Y-%m-%d %H:%M") %></td>
+        <td><%= link_to "View", admin_support_ticket_path(ticket) %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

@@ -1,0 +1,15 @@
+<h1>Order #<%= @order.id %></h1>
+
+<p>Status: <strong><%= @order.status %></strong></p>
+<p>Total: <strong><%= money(@order.total_amount) %></strong></p>
+<% if @order.gift_card_discount.to_d.positive? %>
+  <p>Gift Card: <strong><%= @order.gift_card&.code %></strong></p>
+  <p>Gift Card Discount: <strong>-<%= money(@order.gift_card_discount) %></strong></p>
+<% end %>
+
+<h2>Items</h2>
+<ul>
+  <% @order.order_items.each do |item| %>
+    <li><%= item.product.title %> x <%= item.quantity %> @ <%= money(item.price) %></li>
+  <% end %>
+</ul>

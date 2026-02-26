@@ -1,0 +1,11 @@
+<h1>Shop by Category</h1>
+
+<div class="product-grid">
+  <% @categories.each do |category| %>
+    <article class="card">
+      <h3><%= link_to category.name, category_path(category) %></h3>
+      <p><%= pluralize(category.products.count, "product") %></p>
+      <p><%= link_to "View Products", products_path(category: category.slug), class: "btn" %></p>
+    </article>
+  <% end %>
+</div>

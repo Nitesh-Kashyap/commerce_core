@@ -1,0 +1,27 @@
+<h1>My Support Tickets</h1>
+<p class="muted">Track progress of your submitted support requests.</p>
+
+<p><%= link_to "Raise New Ticket", new_support_ticket_path, class: "btn" %></p>
+
+<table>
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Subject</th>
+      <th>Status</th>
+      <th>Created</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @support_tickets.each do |ticket| %>
+      <tr>
+        <td>#<%= ticket.id %></td>
+        <td><%= ticket.subject %></td>
+        <td><span class="status-badge status-<%= ticket.status %>"><%= ticket.status.humanize %></span></td>
+        <td><%= ticket.created_at.strftime("%Y-%m-%d %H:%M") %></td>
+        <td><%= link_to "View", support_ticket_path(ticket) %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

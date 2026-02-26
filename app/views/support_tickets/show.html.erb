@@ -1,0 +1,29 @@
+<h1>Support Ticket #<%= @support_ticket.id %></h1>
+
+<div class="card">
+  <p><strong>Subject:</strong> <%= @support_ticket.subject %></p>
+  <p><strong>Status:</strong> <span class="status-badge status-<%= @support_ticket.status %>"><%= @support_ticket.status.humanize %></span></p>
+  <p><strong>Message:</strong><br><%= @support_ticket.message %></p>
+  <p class="muted">Raised on <%= @support_ticket.created_at.strftime("%Y-%m-%d %H:%M") %></p>
+</div>
+
+<h2>Progress Updates</h2>
+<% if @support_ticket.support_ticket_updates.any? %>
+  <div class="review-list">
+    <% @support_ticket.support_ticket_updates.order(created_at: :desc).each do |update| %>
+      <article class="card">
+        <p>
+          <strong><%= update.user.email %></strong>
+          changed status from
+          <strong><%= update.from_status ? SupportTicket.statuses.key(update.from_status).humanize : "-" %></strong>
+          to
+          <strong><%= SupportTicket.statuses.key(update.to_status).humanize %></strong>
+        </p>
+        <p><%= update.comment %></p>
+        <p class="muted"><%= update.created_at.strftime("%Y-%m-%d %H:%M") %></p>
+      </article>
+    <% end %>
+  </div>
+<% else %>
+  <p class="muted">No progress updates yet. Our team will update this ticket soon.</p>
+<% end %>

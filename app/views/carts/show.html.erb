@@ -1,0 +1,64 @@
+<h1>Your Cart</h1>
+
+<% if @cart.cart_items.empty? %>
+  <p>Your cart is empty.</p>
+  <%= link_to "Continue shopping", products_path %>
+<% else %>
+  <table>
+    <thead>
+      <tr>
+        <th>Product</th>
+        <th>Price</th>
+        <th>Quantity</th>
+        <th>Total</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @cart.cart_items.includes(:product).each do |item| %>
+        <tr>
+          <td><%= item.product.title %></td>
+          <td><%= money(item.product.price) %></td>
+          <td>
+            <%= form_with model: item, url: cart_item_path(item), method: :patch do |f| %>
+              <%= f.number_field :quantity, min: 1, value: item.quantity %>
+              <%= f.submit "Update" %>
+            <% end %>
+          </td>
+          <td><%= money(item.total_price) %></td>
+          <td><%= button_to "Remove", cart_item_path(item), method: :delete %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+
+  <p><strong>Subtotal: <%= money(@cart.subtotal) %></strong></p>
+  <% if user_signed_in? %>
+    <div class="card">
+      <h3>Redeem Gift Card</h3>
+      <% if @gift_card %>
+        <p><strong>Applied:</strong> <%= @gift_card.code %> (<%= money(@gift_card_discount) %>)</p>
+        <p><strong>Balance Left:</strong> <%= money(@gift_card.remaining_amount) %></p>
+        <%= button_to "Remove Gift Card", gift_card_redemption_path, method: :delete %>
+      <% else %>
+        <%= form_with url: gift_card_redemption_path, method: :post do |f| %>
+          <div class="form-row">
+            <%= label_tag :code, "Gift Card Code" %>
+            <%= text_field_tag :code, nil, required: true %>
+          </div>
+          <%= f.submit "Apply Gift Card" %>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+  <% if @gift_card_discount.positive? %>
+    <p><strong>Gift Card Discount: -<%= money(@gift_card_discount) %></strong></p>
+    <p><strong>Final Total: <%= money(@final_total) %></strong></p>
+  <% end %>
+  <% if user_signed_in? %>
+    <%= link_to "Proceed to checkout", new_order_path, class: "btn" %>
+  <% else %>
+    <p>Please sign in to checkout.</p>
+    <%= link_to "Login", new_user_session_path, class: "btn" %>
+  <% end %>
+<% end %>

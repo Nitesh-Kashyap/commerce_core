@@ -1,0 +1,21 @@
+<h1>Order #<%= @order.id %></h1>
+<p>User: <%= @order.user.email %></p>
+<p>Status: <strong><%= @order.status %></strong></p>
+<p>Total: <strong><%= money(@order.total_amount) %></strong></p>
+<% if @order.gift_card_discount.to_d.positive? %>
+  <p>Gift Card Discount: <strong>-<%= money(@order.gift_card_discount) %></strong></p>
+  <p>Gift Card Refund Status: <strong><%= @order.gift_card_refunded? ? "Refunded" : "Not Refunded" %></strong></p>
+<% end %>
+
+<%= form_with url: update_status_admin_order_path(@order), method: :patch do |f| %>
+  <%= f.label :status, "Update status" %>
+  <%= f.select :status, Order.statuses.keys.map { |s| [s.titleize, s] }, selected: @order.status %>
+  <%= f.submit "Save" %>
+<% end %>
+
+<h2>Items</h2>
+<ul>
+  <% @order.order_items.each do |item| %>
+    <li><%= item.product.title %> x <%= item.quantity %> @ <%= money(item.price) %></li>
+  <% end %>
+</ul>

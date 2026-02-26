@@ -1,0 +1,44 @@
+<h1>Admin Dashboard</h1>
+
+<div class="stats-grid">
+  <article class="card"><h3>Products</h3><p><%= @product_count %></p></article>
+  <article class="card"><h3>Categories</h3><p><%= @category_count %></p></article>
+  <article class="card"><h3>Users</h3><p><%= @user_count %></p></article>
+  <article class="card"><h3>Orders</h3><p><%= @order_count %></p></article>
+  <article class="card"><h3>Gift Cards</h3><p><%= @gift_card_count %></p></article>
+  <article class="card"><h3>Support Tickets</h3><p><%= @support_ticket_count %></p></article>
+</div>
+
+<h2>Quick Links</h2>
+<div class="chips">
+  <%= link_to "Manage Products", admin_products_path, class: "chip" %>
+  <%= link_to "Manage Categories", admin_categories_path, class: "chip" %>
+  <%= link_to "Manage Gift Cards", admin_gift_cards_path, class: "chip" %>
+  <%= link_to "Manage Orders", admin_orders_path, class: "chip" %>
+  <%= link_to "Support Tickets", admin_support_tickets_path, class: "chip" %>
+  <%= link_to "View Users", admin_users_path, class: "chip" %>
+</div>
+
+<h2>Recent Orders</h2>
+<table>
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>User</th>
+      <th>Status</th>
+      <th>Total</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @recent_orders.each do |order| %>
+      <tr>
+        <td>#<%= order.id %></td>
+        <td><%= order.user.email %></td>
+        <td><%= order.status %></td>
+        <td><%= money(order.total_amount) %></td>
+        <td><%= link_to "View", admin_order_path(order) %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

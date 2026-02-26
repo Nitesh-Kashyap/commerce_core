@@ -1,0 +1,8 @@
+<h1><%= @category.name %></h1>
+<p>Slug: <%= @category.slug %></p>
+<p>Products: <%= @category.products.count %></p>
+
+<p>
+  <%= link_to "Edit", edit_admin_category_path(@category), class: "btn" %>
+  <%= link_to "Back", admin_categories_path %>
+</p>

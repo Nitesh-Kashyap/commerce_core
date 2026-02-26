@@ -1,0 +1,28 @@
+<h1>My Orders</h1>
+
+<% if @orders.empty? %>
+  <p>You have no orders yet.</p>
+<% else %>
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Status</th>
+        <th>Total</th>
+        <th>Placed At</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @orders.each do |order| %>
+        <tr>
+          <td>#<%= order.id %></td>
+          <td><%= order.status %></td>
+          <td><%= money(order.total_amount) %></td>
+          <td><%= order.created_at.strftime("%Y-%m-%d %H:%M") %></td>
+          <td><%= link_to "View", order_path(order) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>

@@ -1,0 +1,32 @@
+<h1>Gift Cards</h1>
+<p><%= link_to "Create Gift Card", new_admin_gift_card_path, class: "btn" %></p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Code</th>
+      <th>User</th>
+      <th>Initial</th>
+      <th>Remaining</th>
+      <th>Status</th>
+      <th>Categories</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @gift_cards.each do |card| %>
+      <tr>
+        <td><%= card.code %></td>
+        <td><%= card.user.nil? ? "All Users" : card.user.email %></td>
+        <td><%= money(card.initial_amount) %></td>
+        <td><%= money(card.remaining_amount) %></td>
+        <td><%= card.status.humanize %></td>
+        <td><%= card.categories.any? ? card.categories.map(&:name).join(", ") : "All" %></td>
+        <td>
+          <%= link_to "View", admin_gift_card_path(card) %> |
+          <%= link_to "Edit", edit_admin_gift_card_path(card) %>
+        </td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

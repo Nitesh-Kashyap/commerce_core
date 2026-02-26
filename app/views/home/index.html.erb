@@ -1,0 +1,49 @@
+<section class="hero-banner">
+  <p class="hero-kicker">Trusted Marketplace</p>
+  <h1><%= site_name %></h1>
+  <p class="muted"><%= site_tagline.presence || "Discover curated products across fashion, lifestyle, and essentials with a smooth checkout experience." %></p>
+</section>
+
+<section class="section-block">
+  <div class="section-head">
+    <h2>Browse by Category</h2>
+    <%= link_to "View all", categories_path, class: "section-link" %>
+  </div>
+  <div class="chips">
+    <% @categories.each do |category| %>
+      <%= link_to category.name, category_path(category), class: "chip" %>
+    <% end %>
+  </div>
+</section>
+
+<section class="section-block">
+  <div class="section-head">
+    <h2>Latest Products</h2>
+    <%= link_to "Explore catalog", products_path, class: "section-link" %>
+  </div>
+  <div class="product-grid">
+    <% @products.each do |product| %>
+      <article class="card">
+        <% if product.images.attached? %>
+          <%= link_to(current_user&.admin? ? edit_admin_product_path(product) : product_path(product)) do %>
+            <%= image_tag product.images.first, class: "product-photo" %>
+          <% end %>
+        <% end %>
+        <h3>
+          <% if current_user&.admin? %>
+            <%= link_to product.title, edit_admin_product_path(product) %>
+          <% else %>
+            <%= link_to product.title, product_path(product) %>
+          <% end %>
+        </h3>
+        <p class="muted"><%= product.category.name %></p>
+        <p class="price"><%= money(product.price) %></p>
+        <% if current_user&.admin? %>
+          <%= link_to "Edit Product", edit_admin_product_path(product), class: "btn" %>
+        <% else %>
+          <%= button_to "Add to cart", cart_items_path(product_id: product.id, quantity: 1), method: :post %>
+        <% end %>
+      </article>
+    <% end %>
+  </div>
+</section>

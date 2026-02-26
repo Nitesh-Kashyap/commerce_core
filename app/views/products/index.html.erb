@@ -1,0 +1,38 @@
+<h1>Products</h1>
+<div class="chips">
+  <%= link_to "All", products_path, class: "chip #{'chip-active' if @selected_category.blank?}" %>
+  <% @categories.each do |category| %>
+    <%= link_to category.name, products_path(category: category.slug), class: "chip #{'chip-active' if @selected_category == category}" %>
+  <% end %>
+</div>
+
+<% if @selected_category %>
+  <p class="muted">Showing category: <strong><%= @selected_category.name %></strong></p>
+<% end %>
+
+<div class="product-grid">
+  <% @products.each do |product| %>
+    <article class="card">
+      <% if product.images.attached? %>
+        <%= link_to(current_user&.admin? ? edit_admin_product_path(product) : product_path(product)) do %>
+          <%= image_tag product.images.first, class: "product-photo" %>
+        <% end %>
+      <% end %>
+      <h3>
+        <% if current_user&.admin? %>
+          <%= link_to product.title, edit_admin_product_path(product) %>
+        <% else %>
+          <%= link_to product.title, product_path(product) %>
+        <% end %>
+      </h3>
+      <p class="muted"><%= product.category.name %></p>
+      <p class="price"><%= money(product.price) %></p>
+      <p class="muted">Stock: <%= product.stock %></p>
+      <% if current_user&.admin? %>
+        <%= link_to "Edit Product", edit_admin_product_path(product), class: "btn" %>
+      <% else %>
+        <%= button_to "Add to cart", cart_items_path(product_id: product.id, quantity: 1), method: :post %>
+      <% end %>
+    </article>
+  <% end %>
+</div>

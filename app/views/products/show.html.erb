@@ -1,0 +1,135 @@
+<section class="product-page">
+  <div
+    class="product-media"
+    data-controller="product-gallery"
+    data-product-gallery-autoplay-value="<%= !current_user&.admin? %>"
+    data-product-gallery-interval-value="2000"
+  >
+    <% if @product.images.attached? %>
+      <% show_all_images = params[:show_images] == "all" %>
+      <% visible_images = show_all_images ? @product.images : @product.images.first(3) %>
+      <div class="product-gallery-shell">
+        <div class="product-thumbs">
+          <% visible_images.each_with_index do |image, index| %>
+            <button
+              type="button"
+              class="gallery-thumb-btn <%= 'is-active' if index.zero? %>"
+              data-action="click->product-gallery#select"
+              data-product-gallery-index-param="<%= index %>"
+              data-product-gallery-src-param="<%= url_for(image) %>"
+              data-product-gallery-target="thumbnail"
+            >
+              <%= image_tag image, class: "thumb" %>
+            </button>
+          <% end %>
+        </div>
+        <div class="product-main-frame">
+          <a href="<%= url_for(@product.images.first) %>" target="_blank" rel="noopener" data-product-gallery-target="mainLink" data-action="click->product-gallery#pause">
+            <%= image_tag @product.images.first, class: "product-main-image", data: { product_gallery_target: "mainImage" } %>
+          </a>
+        </div>
+      </div>
+      <% if @product.images.count > 3 %>
+        <p>
+          <% if show_all_images %>
+            <%= link_to "Show less images", product_path(@product) %>
+          <% else %>
+            <%= link_to "Show all images", product_path(@product, show_images: "all") %>
+          <% end %>
+        </p>
+      <% end %>
+    <% else %>
+      <div class="product-main-frame product-main-empty">No image available</div>
+    <% end %>
+  </div>
+
+  <div class="product-info card">
+    <h1><%= @product.title %></h1>
+    <p><%= @product.category.name %></p>
+    <p><strong><%= money(@product.price) %></strong></p>
+    <p>Stock: <%= @product.stock %></p>
+    <p><%= @product.description %></p>
+
+    <% if current_user&.admin? %>
+      <%= link_to "Edit Product", edit_admin_product_path(@product), class: "btn" %>
+    <% else %>
+      <%= form_with url: cart_items_path, method: :post do |f| %>
+        <%= hidden_field_tag :product_id, @product.id %>
+        <%= f.label :quantity %>
+        <%= f.number_field :quantity, min: 1, value: 1 %>
+        <%= f.submit "Add to cart" %>
+      <% end %>
+    <% end %>
+  </div>
+</section>
+
+<section class="section-block">
+  <div class="section-head">
+    <h2>Customer Reviews</h2>
+    <p class="muted"><%= pluralize(@reviews.count, "review") %></p>
+  </div>
+
+  <% if user_signed_in? && @can_review %>
+    <div class="card">
+      <h3>Add your review</h3>
+      <%= form_with model: [@product, @review] do |f| %>
+        <div class="form-row">
+          <%= f.label :rating %>
+          <%= f.select :rating, options_for_select((1..5).map { |n| ["#{n} Star", n] }) %>
+        </div>
+        <div class="form-row">
+          <%= f.label :content, "Review" %>
+          <%= f.text_area :content, rows: 3, placeholder: "Share your experience with this product" %>
+        </div>
+        <%= f.submit "Post Review" %>
+      <% end %>
+    </div>
+  <% elsif user_signed_in? %>
+    <p class="muted">You can review this product only after a successful purchase.</p>
+  <% else %>
+    <p class="muted">Please <%= link_to "login", new_user_session_path %> to write a review.</p>
+  <% end %>
+
+  <div class="review-list">
+    <% @reviews.each do |review| %>
+      <article class="card review-card">
+        <div class="review-head">
+          <strong><%= review.user.email %></strong>
+          <span class="muted"><%= "★" * review.rating %><%= "☆" * (5 - review.rating) %></span>
+        </div>
+        <p><%= review.content %></p>
+        <p class="muted"><%= review.created_at.strftime("%Y-%m-%d %H:%M") %></p>
+
+        <% if current_user == review.user %>
+          <%= link_to "Edit Review", edit_review_path(review), class: "btn" %>
+        <% end %>
+
+        <% if current_user&.admin? || current_user == review.user %>
+          <%= button_to "Delete Review", review_path(review), method: :delete %>
+        <% end %>
+
+        <div class="review-comments">
+          <h3>Comments</h3>
+          <% review.review_comments.each do |comment| %>
+            <div class="comment-item">
+              <p><strong><%= comment.user.email %>:</strong> <%= comment.content %></p>
+              <p class="muted"><%= comment.created_at.strftime("%Y-%m-%d %H:%M") %></p>
+              <% if current_user&.admin? || current_user == comment.user %>
+                <%= button_to "Delete", review_comment_path(comment), method: :delete %>
+              <% end %>
+            </div>
+          <% end %>
+
+          <% if user_signed_in? %>
+            <%= form_with model: [review, @review_comment], class: "comment-form" do |f| %>
+              <div class="form-row">
+                <%= f.text_area :content, rows: 2, placeholder: "Write a comment on this review" %>
+              </div>
+              <%= f.submit "Comment" %>
+            <% end %>
+          <% end %>
+        </div>
+      </article>
+    <% end %>
+  </div>
+</section>

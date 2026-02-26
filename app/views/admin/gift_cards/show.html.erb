@@ -1,0 +1,16 @@
+<h1>Gift Card <%= @gift_card.code %></h1>
+
+<div class="card">
+  <p><strong>User:</strong> <%= @gift_card.user.nil? ? "All Users" : @gift_card.user.email %></p>
+  <p><strong>Initial Amount:</strong> <%= money(@gift_card.initial_amount) %></p>
+  <p><strong>Remaining Amount:</strong> <%= money(@gift_card.remaining_amount) %></p>
+  <p><strong>Status:</strong> <%= @gift_card.status.humanize %></p>
+  <p><strong>Expires At:</strong> <%= @gift_card.expires_at&.strftime("%Y-%m-%d %H:%M") || "No expiry" %></p>
+  <p><strong>Applicable Categories:</strong> <%= @gift_card.categories.any? ? @gift_card.categories.map(&:name).join(", ") : "All categories" %></p>
+  <p><strong>Note:</strong> <%= @gift_card.note.presence || "-" %></p>
+</div>
+
+<p>
+  <%= link_to "Edit", edit_admin_gift_card_path(@gift_card), class: "btn" %>
+  <%= link_to "Back", admin_gift_cards_path, class: "btn" %>
+</p>
